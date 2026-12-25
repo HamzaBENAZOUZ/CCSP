@@ -1613,6 +1613,7 @@ async function boot() {
 }
 
 async function start() {
+  setGuest(false);
   document.getElementById("user-label").textContent = state.session?.user?.email || "";
   document.getElementById("btn-logout").hidden = state.store.kind === "local";
   state.view = "boot";
@@ -1757,16 +1758,21 @@ function route() {
 const go = h => { if (location.hash === `#/${h}`) route(); else location.hash = `#/${h}`; };
 
 // ------------------------------------------------------------------ auth views
+// Page de connexion (visiteur non connecté) : page épurée, sans décor ni outils (classe body.guest, voir style.css).
+function setGuest(on, titleKey) {
+  document.body.classList.toggle("guest", on);
+  document.title = on ? t(titleKey) : "CCSP Training";
+}
 function renderLogin(mode = "login") {
   state.view = "login"; state.authMode = mode;
   document.getElementById("user-label").textContent = "";
   document.getElementById("btn-logout").hidden = true;
   const signup = mode === "signup";
+  setGuest(true, signup ? "auth.titleSignup" : "auth.title");
   app.innerHTML = `
   <section class="auth panel">
-    <p class="mono kicker">&gt; ${esc(t("auth.required"))}</p>
-    <h1 class="glitch">${esc(t("auth.title"))}</h1>
-    <p class="muted">${esc(signup ? t("auth.introSignup") : t("auth.introLogin"))}</p>
+    <h1>${esc(t(signup ? "auth.titleSignup" : "auth.title"))}</h1>
+    <p class="muted">${esc(t("auth.intro"))}</p>
     <form id="auth-form" class="form">
       <label>${esc(t("auth.email"))}<input type="email" name="email" autocomplete="email" required></label>
       <label>${esc(t("auth.password"))}<input type="password" name="password" minlength="8" autocomplete="${signup ? "new-password" : "current-password"}" required></label>
@@ -1801,7 +1807,7 @@ function renderLogin(mode = "login") {
 }
 
 function renderNewPassword() {
-  state.view = "newpw";
+  state.view = "newpw"; setGuest(true, "auth.newPassword");
   app.innerHTML = `<section class="auth panel"><h1 class="mono">${esc(t("auth.newPassword"))}</h1>
     <form id="np" class="form"><label>${esc(t("auth.password"))}<input type="password" name="p" minlength="8" required autocomplete="new-password"></label>
     <button class="btn btn-primary">${esc(t("auth.save"))}</button></form></section>`;
